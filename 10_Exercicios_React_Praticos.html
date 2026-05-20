@@ -1,0 +1,736 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>10 Exercícios Práticos React - Conceitos Iniciais</title>
+<style>
+  :root {
+    --blue: #61DAFB;
+    --dark: #1a1a2e;
+    --darker: #0f0f1a;
+    --card: #16213e;
+    --accent: #0f3460;
+    --green: #4ade80;
+    --yellow: #facc15;
+    --orange: #fb923c;
+    --red: #f87171;
+    --purple: #c084fc;
+    --text: #e2e8f0;
+    --muted: #94a3b8;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: var(--darker); color: var(--text); font-family: 'Segoe UI', sans-serif; line-height: 1.7; }
+  
+  /* HEADER */
+  .hero { background: linear-gradient(135deg, #0f0f1a 0%, #1a1a3e 50%, #0f3460 100%);
+    padding: 60px 40px; text-align: center; border-bottom: 2px solid var(--blue); }
+  .hero h1 { font-size: 2.8rem; color: var(--blue); text-shadow: 0 0 30px rgba(97,218,251,0.4); }
+  .hero p { color: var(--muted); font-size: 1.1rem; margin-top: 10px; }
+  .badge { display: inline-block; background: var(--accent); color: var(--blue);
+    padding: 4px 14px; border-radius: 20px; font-size: 0.8rem; margin: 6px 4px; border: 1px solid var(--blue); }
+
+  /* MAIN CONTENT */
+  .container { max-width: 1000px; margin: 0 auto; padding: 0 24px 80px; }
+
+  /* INTRO BOX */
+  .intro-box { background: var(--card); border: 1px solid #2a3f6f; border-radius: 12px;
+    padding: 30px; margin: 40px 0; border-left: 4px solid var(--blue); }
+  .intro-box h2 { color: var(--blue); margin-bottom: 16px; }
+
+  /* EXERCISE CARDS */
+  .exercise { background: var(--card); border: 1px solid #2a3f6f; border-radius: 12px;
+    padding: 30px; margin: 30px 0; }
+  .exercise-header { display: flex; align-items: center; gap: 14px; margin-bottom: 20px; }
+  .exercise-number { background: var(--blue); color: var(--dark);
+    width: 50px; height: 50px; border-radius: 50%; display: flex; align-items: center;
+    justify-content: center; font-weight: bold; font-size: 1.4rem; flex-shrink: 0; }
+  .exercise-title { color: var(--blue); font-size: 1.5rem; }
+  
+  .difficulty { display: inline-block; padding: 4px 12px; border-radius: 6px; 
+    font-size: 0.8rem; font-weight: bold; margin-left: 12px; }
+  .difficulty.easy { background: rgba(74,222,128,0.15); color: var(--green); border: 1px solid var(--green); }
+  .difficulty.medium { background: rgba(250,204,21,0.15); color: var(--yellow); border: 1px solid var(--yellow); }
+  .difficulty.hard { background: rgba(248,113,113,0.15); color: var(--red); border: 1px solid var(--red); }
+
+  .concepts { background: rgba(97,218,251,0.06); border: 1px solid rgba(97,218,251,0.2);
+    border-radius: 8px; padding: 16px; margin: 16px 0; }
+  .concepts-title { color: var(--blue); font-weight: bold; font-size: 0.9rem; margin-bottom: 10px; }
+  .concept-tag { display: inline-block; background: rgba(97,218,251,0.1); 
+    color: var(--blue); padding: 4px 10px; border-radius: 6px; font-size: 0.85rem; margin: 4px; }
+
+  .objective { background: rgba(74,222,128,0.08); border-left: 3px solid var(--green);
+    padding: 16px; margin: 16px 0; border-radius: 6px; }
+  .objective-title { color: var(--green); font-weight: bold; margin-bottom: 8px; }
+
+  .steps { background: rgba(250,204,21,0.06); border-left: 3px solid var(--yellow);
+    padding: 16px; margin: 16px 0; border-radius: 6px; }
+  .steps-title { color: var(--yellow); font-weight: bold; margin-bottom: 12px; }
+  .steps ol { padding-left: 24px; }
+  .steps li { margin: 10px 0; }
+
+  .bonus { background: rgba(192,132,252,0.08); border-left: 3px solid var(--purple);
+    padding: 16px; margin: 16px 0; border-radius: 6px; }
+  .bonus-title { color: var(--purple); font-weight: bold; margin-bottom: 8px; }
+
+  .hint { background: rgba(251,146,60,0.08); border-left: 3px solid var(--orange);
+    padding: 16px; margin: 16px 0; border-radius: 6px; }
+  .hint-title { color: var(--orange); font-weight: bold; margin-bottom: 8px; }
+
+  /* CODE BLOCKS */
+  .code-block { position: relative; margin: 14px 0; }
+  .code-label { background: #1e3a5f; color: var(--blue); font-size: 0.75rem;
+    padding: 5px 14px; border-radius: 6px 6px 0 0; display: inline-block;
+    font-family: 'Courier New', monospace; letter-spacing: 0.05em; }
+  pre { background: #0d1117; border: 1px solid #2a3f6f; border-radius: 0 8px 8px 8px;
+    padding: 20px; overflow-x: auto; font-size: 0.9rem; line-height: 1.6; }
+  code { font-family: 'Courier New', Consolas, monospace; color: #e2e8f0; }
+  
+  /* Syntax highlighting */
+  .kw { color: #c084fc; }
+  .fn { color: #60a5fa; }
+  .str { color: #4ade80; }
+  .num { color: #fb923c; }
+  .cmt { color: #64748b; font-style: italic; }
+  .tag { color: #f87171; }
+  .prop { color: #facc15; }
+  .imp { color: #61DAFB; }
+
+  .divider { border: none; height: 2px; background: linear-gradient(90deg, transparent, var(--accent), transparent);
+    margin: 50px 0; }
+</style>
+</head>
+<body>
+
+<div class="hero">
+  <h1>🚀 10 Exercícios Práticos React</h1>
+  <p>Pratique os conceitos iniciais criando componentes funcionais</p>
+  <div style="margin-top: 20px;">
+    <span class="badge">JSX</span>
+    <span class="badge">Components</span>
+    <span class="badge">Props</span>
+    <span class="badge">useState</span>
+    <span class="badge">Eventos</span>
+    <span class="badge">Listas</span>
+  </div>
+</div>
+
+<div class="container">
+
+  <div class="intro-box">
+    <h2>📋 Como usar este guia</h2>
+    <p style="margin-bottom: 12px;">Cada exercício é independente e progressivo. Você pode fazê-los na ordem ou escolher o que mais te interessa.</p>
+    <ul style="padding-left: 24px; line-height: 2;">
+      <li>✅ <strong>Crie uma pasta nova</strong> para cada exercício dentro de <code>src/components/</code></li>
+      <li>✅ <strong>Teste no navegador</strong> importando o componente em <code>App.jsx</code></li>
+      <li>✅ <strong>Não copie e cole</strong> — digite o código para fixar melhor</li>
+      <li>✅ <strong>Leia as dicas</strong> se ficar travado, mas tente resolver sozinho primeiro</li>
+    </ul>
+  </div>
+
+  <!-- ================ EXERCÍCIO 1 ================ -->
+  <div class="exercise">
+    <div class="exercise-header">
+      <div class="exercise-number">1</div>
+      <div>
+        <h2 class="exercise-title">Cartão de Perfil</h2>
+        <span class="difficulty easy">FÁCIL</span>
+      </div>
+    </div>
+
+    <div class="concepts">
+      <div class="concepts-title">💡 Conceitos praticados:</div>
+      <span class="concept-tag">Componente Funcional</span>
+      <span class="concept-tag">JSX</span>
+      <span class="concept-tag">Props</span>
+      <span class="concept-tag">Estilização inline</span>
+    </div>
+
+    <div class="objective">
+      <div class="objective-title">🎯 Objetivo</div>
+      Crie um componente <code>PerfilCard</code> que exibe um cartão com foto, nome, profissão e biografia de uma pessoa.
+    </div>
+
+    <div class="steps">
+      <div class="steps-title">📝 Passo a passo</div>
+      <ol>
+        <li>Crie o arquivo <code>src/components/PerfilCard.jsx</code></li>
+        <li>O componente deve receber as seguintes props:
+          <ul style="margin-top: 8px; padding-left: 20px;">
+            <li><code>nome</code> (string)</li>
+            <li><code>profissao</code> (string)</li>
+            <li><code>foto</code> (URL da imagem)</li>
+            <li><code>bio</code> (string)</li>
+          </ul>
+        </li>
+        <li>Estilize o card com CSS inline ou crie um arquivo <code>.css</code> separado</li>
+        <li>Use o componente 3 vezes em <code>App.jsx</code> com dados diferentes</li>
+      </ol>
+    </div>
+
+    <div class="hint">
+      <div class="hint-title">💡 Dica</div>
+      Use uma imagem de placeholder como <code>https://i.pravatar.cc/150?img=X</code> (substitua X por um número de 1 a 70)
+    </div>
+
+    <div class="bonus">
+      <div class="bonus-title">🌟 Desafio Extra</div>
+      Adicione um botão "Seguir" no card. Quando clicado, o texto do botão muda para "Seguindo" e a cor muda.
+    </div>
+  </div>
+
+  <hr class="divider">
+
+  <!-- ================ EXERCÍCIO 2 ================ -->
+  <div class="exercise">
+    <div class="exercise-header">
+      <div class="exercise-number">2</div>
+      <div>
+        <h2 class="exercise-title">Contador Interativo</h2>
+        <span class="difficulty easy">FÁCIL</span>
+      </div>
+    </div>
+
+    <div class="concepts">
+      <div class="concepts-title">💡 Conceitos praticados:</div>
+      <span class="concept-tag">useState</span>
+      <span class="concept-tag">Eventos (onClick)</span>
+      <span class="concept-tag">Renderização dinâmica</span>
+    </div>
+
+    <div class="objective">
+      <div class="objective-title">🎯 Objetivo</div>
+      Crie um contador com botões para incrementar, decrementar e resetar o valor.
+    </div>
+
+    <div class="steps">
+      <div class="steps-title">📝 Passo a passo</div>
+      <ol>
+        <li>Crie <code>src/components/Contador.jsx</code></li>
+        <li>Use <code>useState</code> para guardar o valor do contador (inicie em 0)</li>
+        <li>Crie 3 botões:
+          <ul style="margin-top: 8px; padding-left: 20px;">
+            <li><strong>+</strong> — incrementa o contador</li>
+            <li><strong>-</strong> — decrementa o contador</li>
+            <li><strong>Resetar</strong> — volta para 0</li>
+          </ul>
+        </li>
+        <li>Mostre o valor atual em um <code>&lt;h2&gt;</code></li>
+      </ol>
+    </div>
+
+    <div class="bonus">
+      <div class="bonus-title">🌟 Desafio Extra</div>
+      <ul style="padding-left: 20px;">
+        <li>Adicione um limite: o contador não pode passar de 10 nem ser menor que 0</li>
+        <li>Mude a cor do número: verde se positivo, vermelho se negativo, cinza se zero</li>
+        <li>Adicione um botão "Dobrar" que multiplica o valor por 2</li>
+      </ul>
+    </div>
+  </div>
+
+  <hr class="divider">
+
+  <!-- ================ EXERCÍCIO 3 ================ -->
+  <div class="exercise">
+    <div class="exercise-header">
+      <div class="exercise-number">3</div>
+      <div>
+        <h2 class="exercise-title">Formulário de Nome</h2>
+        <span class="difficulty easy">FÁCIL</span>
+      </div>
+    </div>
+
+    <div class="concepts">
+      <div class="concepts-title">💡 Conceitos praticados:</div>
+      <span class="concept-tag">useState</span>
+      <span class="concept-tag">Input controlado</span>
+      <span class="concept-tag">onChange</span>
+      <span class="concept-tag">Renderização condicional</span>
+    </div>
+
+    <div class="objective">
+      <div class="objective-title">🎯 Objetivo</div>
+      Crie um formulário onde o usuário digita seu nome e vê uma saudação personalizada abaixo.
+    </div>
+
+    <div class="steps">
+      <div class="steps-title">📝 Passo a passo</div>
+      <ol>
+        <li>Crie <code>src/components/FormularioNome.jsx</code></li>
+        <li>Use <code>useState</code> para guardar o nome digitado</li>
+        <li>Crie um <code>&lt;input&gt;</code> que atualiza o estado a cada letra digitada (<code>onChange</code>)</li>
+        <li>Mostre abaixo: "Olá, [nome]!" (só aparece se algo foi digitado)</li>
+      </ol>
+    </div>
+
+    <div class="code-block">
+      <div class="code-label">💡 Exemplo de input controlado</div>
+      <pre><code><span class="kw">const</span> [texto, setTexto] = useState(<span class="str">""</span>)
+
+<span class="tag">&lt;input</span>
+  <span class="prop">value</span>={texto}
+  <span class="prop">onChange</span>={(e) => setTexto(e.target.value)}
+<span class="tag">/&gt;</span></code></pre>
+    </div>
+
+    <div class="bonus">
+      <div class="bonus-title">🌟 Desafio Extra</div>
+      <ul style="padding-left: 20px;">
+        <li>Adicione um botão "Limpar" que apaga o nome</li>
+        <li>Conte quantas letras foram digitadas e mostre: "Seu nome tem X letras"</li>
+        <li>Valide: o nome deve ter pelo menos 3 caracteres para mostrar a saudação</li>
+      </ul>
+    </div>
+  </div>
+
+  <hr class="divider">
+
+  <!-- ================ EXERCÍCIO 4 ================ -->
+  <div class="exercise">
+    <div class="exercise-header">
+      <div class="exercise-number">4</div>
+      <div>
+        <h2 class="exercise-title">Alternador de Cor</h2>
+        <span class="difficulty easy">FÁCIL</span>
+      </div>
+    </div>
+
+    <div class="concepts">
+      <div class="concepts-title">💡 Conceitos praticados:</div>
+      <span class="concept-tag">useState</span>
+      <span class="concept-tag">Eventos</span>
+      <span class="concept-tag">Estilização dinâmica</span>
+      <span class="concept-tag">Toggle boolean</span>
+    </div>
+
+    <div class="objective">
+      <div class="objective-title">🎯 Objetivo</div>
+      Crie um componente com um quadrado colorido que muda de cor quando clicado.
+    </div>
+
+    <div class="steps">
+      <div class="steps-title">📝 Passo a passo</div>
+      <ol>
+        <li>Crie <code>src/components/AlternadorCor.jsx</code></li>
+        <li>Use <code>useState</code> com um valor boolean (true/false)</li>
+        <li>Crie uma <code>&lt;div&gt;</code> quadrada (200x200px)</li>
+        <li>Se o estado for <code>true</code>, o fundo é azul. Se <code>false</code>, é vermelho</li>
+        <li>Ao clicar na div, alterna o estado com <code>!estadoAtual</code></li>
+      </ol>
+    </div>
+
+    <div class="hint">
+      <div class="hint-title">💡 Dica</div>
+      Use style condicional: <code>backgroundColor: corAtiva ? 'blue' : 'red'</code>
+    </div>
+
+    <div class="bonus">
+      <div class="bonus-title">🌟 Desafio Extra</div>
+      <ul style="padding-left: 20px;">
+        <li>Adicione uma terceira cor (ciclo: azul → vermelho → verde → azul...)</li>
+        <li>Mostre o nome da cor atual abaixo do quadrado</li>
+        <li>Adicione transição suave com CSS: <code>transition: all 0.3s</code></li>
+      </ul>
+    </div>
+  </div>
+
+  <hr class="divider">
+
+  <!-- ================ EXERCÍCIO 5 ================ -->
+  <div class="exercise">
+    <div class="exercise-header">
+      <div class="exercise-number">5</div>
+      <div>
+        <h2 class="exercise-title">Lista de Tarefas</h2>
+        <span class="difficulty medium">MÉDIO</span>
+      </div>
+    </div>
+
+    <div class="concepts">
+      <div class="concepts-title">💡 Conceitos praticados:</div>
+      <span class="concept-tag">useState (array)</span>
+      <span class="concept-tag">map()</span>
+      <span class="concept-tag">Input controlado</span>
+      <span class="concept-tag">key em listas</span>
+      <span class="concept-tag">Spread operator</span>
+    </div>
+
+    <div class="objective">
+      <div class="objective-title">🎯 Objetivo</div>
+      Crie uma lista de tarefas onde o usuário pode adicionar novos itens.
+    </div>
+
+    <div class="steps">
+      <div class="steps-title">📝 Passo a passo</div>
+      <ol>
+        <li>Crie <code>src/components/ListaTarefas.jsx</code></li>
+        <li>Use dois estados:
+          <ul style="margin-top: 8px; padding-left: 20px;">
+            <li><code>tarefas</code> — array vazio inicialmente</li>
+            <li><code>novaTarefa</code> — string vazia</li>
+          </ul>
+        </li>
+        <li>Crie um input para digitar a nova tarefa</li>
+        <li>Botão "Adicionar" que:
+          <ul style="margin-top: 8px; padding-left: 20px;">
+            <li>Adiciona o valor digitado ao array de tarefas</li>
+            <li>Limpa o input</li>
+          </ul>
+        </li>
+        <li>Renderize a lista com <code>map()</code></li>
+      </ol>
+    </div>
+
+    <div class="code-block">
+      <div class="code-label">💡 Como adicionar item em array</div>
+      <pre><code><span class="cmt">// ✅ Use spread operator para criar novo array</span>
+setTarefas([...tarefas, novaTarefa])
+
+<span class="cmt">// ❌ NUNCA modifique o array diretamente</span>
+tarefas.push(novaTarefa)  <span class="cmt">// ERRADO!</span></code></pre>
+    </div>
+
+    <div class="bonus">
+      <div class="bonus-title">🌟 Desafio Extra</div>
+      <ul style="padding-left: 20px;">
+        <li>Adicione um botão "X" em cada tarefa para remover</li>
+        <li>Não permita adicionar tarefas vazias</li>
+        <li>Mostre "Nenhuma tarefa ainda" quando a lista estiver vazia</li>
+        <li>Adicione uma checkbox para marcar como concluída (tacha o texto)</li>
+      </ul>
+    </div>
+  </div>
+
+  <hr class="divider">
+
+  <!-- ================ EXERCÍCIO 6 ================ -->
+  <div class="exercise">
+    <div class="exercise-header">
+      <div class="exercise-number">6</div>
+      <div>
+        <h2 class="exercise-title">Calculadora Simples</h2>
+        <span class="difficulty medium">MÉDIO</span>
+      </div>
+    </div>
+
+    <div class="concepts">
+      <div class="concepts-title">💡 Conceitos praticados:</div>
+      <span class="concept-tag">useState (múltiplos estados)</span>
+      <span class="concept-tag">Eventos</span>
+      <span class="concept-tag">Funções auxiliares</span>
+      <span class="concept-tag">Validação</span>
+    </div>
+
+    <div class="objective">
+      <div class="objective-title">🎯 Objetivo</div>
+      Crie uma calculadora que realiza operações básicas (soma, subtração, multiplicação, divisão).
+    </div>
+
+    <div class="steps">
+      <div class="steps-title">📝 Passo a passo</div>
+      <ol>
+        <li>Crie <code>src/components/Calculadora.jsx</code></li>
+        <li>Use três estados:
+          <ul style="margin-top: 8px; padding-left: 20px;">
+            <li><code>num1</code> — primeiro número</li>
+            <li><code>num2</code> — segundo número</li>
+            <li><code>resultado</code> — resultado da operação</li>
+          </ul>
+        </li>
+        <li>Crie dois inputs numéricos para os números</li>
+        <li>Crie 4 botões (+ - × ÷) que calculam e mostram o resultado</li>
+      </ol>
+    </div>
+
+    <div class="hint">
+      <div class="hint-title">💡 Dica</div>
+      Converta strings para números: <code>Number(num1)</code> ou <code>parseFloat(num1)</code>
+    </div>
+
+    <div class="bonus">
+      <div class="bonus-title">🌟 Desafio Extra</div>
+      <ul style="padding-left: 20px;">
+        <li>Adicione botão "Limpar" que reseta tudo</li>
+        <li>Valide: não permita divisão por zero</li>
+        <li>Mostre mensagem de erro se os campos estiverem vazios</li>
+        <li>Adicione operações extras: potência (x²), raiz quadrada, porcentagem</li>
+      </ul>
+    </div>
+  </div>
+
+  <hr class="divider">
+
+  <!-- ================ EXERCÍCIO 7 ================ -->
+  <div class="exercise">
+    <div class="exercise-header">
+      <div class="exercise-number">7</div>
+      <div>
+        <h2 class="exercise-title">Galeria de Imagens</h2>
+        <span class="difficulty medium">MÉDIO</span>
+      </div>
+    </div>
+
+    <div class="concepts">
+      <div class="concepts-title">💡 Conceitos praticados:</div>
+      <span class="concept-tag">useState</span>
+      <span class="concept-tag">Renderização de lista</span>
+      <span class="concept-tag">Eventos de clique</span>
+      <span class="concept-tag">Renderização condicional</span>
+    </div>
+
+    <div class="objective">
+      <div class="objective-title">🎯 Objetivo</div>
+      Crie uma galeria onde ao clicar em uma miniatura, a imagem aparece em tamanho grande.
+    </div>
+
+    <div class="steps">
+      <div class="steps-title">📝 Passo a passo</div>
+      <ol>
+        <li>Crie <code>src/components/Galeria.jsx</code></li>
+        <li>Crie um array com URLs de 6 imagens (use placeholders como <code>https://picsum.photos/300/200?random=X</code>)</li>
+        <li>Use <code>useState</code> para guardar qual imagem está selecionada</li>
+        <li>Renderize as miniaturas (100x100px) com <code>map()</code></li>
+        <li>Ao clicar em uma miniatura, atualize o estado</li>
+        <li>Mostre a imagem selecionada em tamanho grande (500x500px) no topo</li>
+      </ol>
+    </div>
+
+    <div class="bonus">
+      <div class="bonus-title">🌟 Desafio Extra</div>
+      <ul style="padding-left: 20px;">
+        <li>Adicione borda/destaque na miniatura que está selecionada</li>
+        <li>Adicione botões "Anterior" e "Próximo" para navegar</li>
+        <li>Adicione um contador: "Imagem 3 de 6"</li>
+        <li>Faça um slideshow automático que troca a cada 3 segundos (use <code>setTimeout</code>)</li>
+      </ul>
+    </div>
+  </div>
+
+  <hr class="divider">
+
+  <!-- ================ EXERCÍCIO 8 ================ -->
+  <div class="exercise">
+    <div class="exercise-header">
+      <div class="exercise-number">8</div>
+      <div>
+        <h2 class="exercise-title">Quiz Interativo</h2>
+        <span class="difficulty medium">MÉDIO</span>
+      </div>
+    </div>
+
+    <div class="concepts">
+      <div class="concepts-title">💡 Conceitos praticados:</div>
+      <span class="concept-tag">useState (múltiplos)</span>
+      <span class="concept-tag">Array de objetos</span>
+      <span class="concept-tag">Renderização condicional</span>
+      <span class="concept-tag">Lógica de validação</span>
+    </div>
+
+    <div class="objective">
+      <div class="objective-title">🎯 Objetivo</div>
+      Crie um quiz de perguntas e respostas com pontuação.
+    </div>
+
+    <div class="steps">
+      <div class="steps-title">📝 Passo a passo</div>
+      <ol>
+        <li>Crie <code>src/components/Quiz.jsx</code></li>
+        <li>Crie um array de 3 perguntas:
+          <div class="code-block" style="margin-top: 8px;">
+            <div class="code-label">📄 Exemplo de estrutura</div>
+            <pre><code><span class="kw">const</span> perguntas = [
+  {
+    pergunta: <span class="str">"Qual a capital do Brasil?"</span>,
+    opcoes: [<span class="str">"São Paulo"</span>, <span class="str">"Brasília"</span>, <span class="str">"Rio de Janeiro"</span>],
+    correta: <span class="num">1</span> <span class="cmt">// índice da resposta correta</span>
+  },
+  <span class="cmt">// ... mais perguntas</span>
+]</code></pre>
+          </div>
+        </li>
+        <li>Use estados para:
+          <ul style="margin-top: 8px; padding-left: 20px;">
+            <li><code>perguntaAtual</code> — índice da pergunta (começa em 0)</li>
+            <li><code>pontos</code> — contador de acertos</li>
+            <li><code>quizFinalizado</code> — boolean</li>
+          </ul>
+        </li>
+        <li>Mostre a pergunta e as opções como botões</li>
+        <li>Ao clicar em uma opção:
+          <ul style="margin-top: 8px; padding-left: 20px;">
+            <li>Se correta: incrementa pontos</li>
+            <li>Avança para próxima pergunta</li>
+            <li>Se foi a última: finaliza o quiz</li>
+          </ul>
+        </li>
+        <li>No final, mostre: "Você acertou X de Y perguntas!"</li>
+      </ol>
+    </div>
+
+    <div class="bonus">
+      <div class="bonus-title">🌟 Desafio Extra</div>
+      <ul style="padding-left: 20px;">
+        <li>Adicione botão "Recomeçar" no final</li>
+        <li>Mostre feedback visual (verde se acertou, vermelho se errou)</li>
+        <li>Adicione um temporizador de 10 segundos por pergunta</li>
+        <li>Embaralhe as opções aleatoriamente</li>
+      </ul>
+    </div>
+  </div>
+
+  <hr class="divider">
+
+  <!-- ================ EXERCÍCIO 9 ================ -->
+  <div class="exercise">
+    <div class="exercise-header">
+      <div class="exercise-number">9</div>
+      <div>
+        <h2 class="exercise-title">Conversor de Temperatura</h2>
+        <span class="difficulty easy">FÁCIL</span>
+      </div>
+    </div>
+
+    <div class="concepts">
+      <div class="concepts-title">💡 Conceitos praticados:</div>
+      <span class="concept-tag">useState</span>
+      <span class="concept-tag">Input controlado</span>
+      <span class="concept-tag">Cálculos matemáticos</span>
+      <span class="concept-tag">Formatação de valores</span>
+    </div>
+
+    <div class="objective">
+      <div class="objective-title">🎯 Objetivo</div>
+      Crie um conversor que transforma Celsius em Fahrenheit e Kelvin em tempo real.
+    </div>
+
+    <div class="steps">
+      <div class="steps-title">📝 Passo a passo</div>
+      <ol>
+        <li>Crie <code>src/components/ConversorTemperatura.jsx</code></li>
+        <li>Use <code>useState</code> para guardar os graus Celsius</li>
+        <li>Crie um input numérico para digitar o valor em Celsius</li>
+        <li>Calcule automaticamente:
+          <ul style="margin-top: 8px; padding-left: 20px;">
+            <li><strong>Fahrenheit:</strong> (celsius × 9/5) + 32</li>
+            <li><strong>Kelvin:</strong> celsius + 273.15</li>
+          </ul>
+        </li>
+        <li>Mostre os resultados formatados com 2 casas decimais</li>
+      </ol>
+    </div>
+
+    <div class="hint">
+      <div class="hint-title">💡 Dica</div>
+      Use <code>.toFixed(2)</code> para formatar com 2 casas decimais
+    </div>
+
+    <div class="bonus">
+      <div class="bonus-title">🌟 Desafio Extra</div>
+      <ul style="padding-left: 20px;">
+        <li>Adicione conversão reversa (digitar em Fahrenheit e converter para Celsius)</li>
+        <li>Use radio buttons para escolher qual escala está sendo digitada</li>
+        <li>Mostre dicas de temperatura: "Muito frio", "Confortável", "Muito quente"</li>
+        <li>Adicione validação: não aceitar valores abaixo de -273.15°C (zero absoluto)</li>
+      </ul>
+    </div>
+  </div>
+
+  <hr class="divider">
+
+  <!-- ================ EXERCÍCIO 10 ================ -->
+  <div class="exercise">
+    <div class="exercise-header">
+      <div class="exercise-number">10</div>
+      <div>
+        <h2 class="exercise-title">Cronômetro</h2>
+        <span class="difficulty hard">DIFÍCIL</span>
+      </div>
+    </div>
+
+    <div class="concepts">
+      <div class="concepts-title">💡 Conceitos praticados:</div>
+      <span class="concept-tag">useState</span>
+      <span class="concept-tag">setInterval</span>
+      <span class="concept-tag">Lógica temporal</span>
+      <span class="concept-tag">Formatação de tempo</span>
+      <span class="concept-tag">Cleanup</span>
+    </div>
+
+    <div class="objective">
+      <div class="objective-title">🎯 Objetivo</div>
+      Crie um cronômetro que conta tempo com botões Iniciar, Pausar e Resetar.
+    </div>
+
+    <div class="steps">
+      <div class="steps-title">📝 Passo a passo</div>
+      <ol>
+        <li>Crie <code>src/components/Cronometro.jsx</code></li>
+        <li>Use estados:
+          <ul style="margin-top: 8px; padding-left: 20px;">
+            <li><code>segundos</code> — contador de segundos</li>
+            <li><code>ativo</code> — boolean (está rodando?)</li>
+          </ul>
+        </li>
+        <li>Use <code>setInterval</code> para incrementar a cada 1000ms</li>
+        <li>Formate o tempo como "MM:SS" (exemplo: "02:35")</li>
+        <li>Botões:
+          <ul style="margin-top: 8px; padding-left: 20px;">
+            <li><strong>Iniciar</strong> — inicia a contagem</li>
+            <li><strong>Pausar</strong> — para a contagem</li>
+            <li><strong>Resetar</strong> — volta para 00:00</li>
+          </ul>
+        </li>
+      </ol>
+    </div>
+
+    <div class="code-block">
+      <div class="code-label">💡 Estrutura básica com setInterval</div>
+      <pre><code><span class="kw">function</span> <span class="fn">iniciar</span>() {
+  <span class="kw">const</span> intervalo = setInterval(() => {
+    setSegundos(segundos => segundos + <span class="num">1</span>)
+  }, <span class="num">1000</span>)
+  
+  <span class="cmt">// Importante: limpe o intervalo ao pausar!</span>
+  <span class="cmt">// Guarde 'intervalo' em um useRef ou estado</span>
+}</code></pre>
+    </div>
+
+    <div class="hint">
+      <div class="hint-title">💡 Dica de formatação</div>
+      <pre style="background:#0d1117; padding:14px; border-radius:6px; margin-top:8px;"><code><span class="kw">const</span> minutos = Math.floor(segundos / <span class="num">60</span>)
+<span class="kw">const</span> segsRestantes = segundos % <span class="num">60</span>
+<span class="kw">const</span> formatado = <span class="str">`</span>${minutos.toString().padStart(<span class="num">2</span>, <span class="str">'0'</span>)}<span class="str">:</span>${segsRestantes.toString().padStart(<span class="num">2</span>, <span class="str">'0'</span>)}<span class="str">`</span></code></pre>
+    </div>
+
+    <div class="bonus">
+      <div class="bonus-title">🌟 Desafio Extra</div>
+      <ul style="padding-left: 20px;">
+        <li>Adicione milissegundos (atualiza a cada 10ms)</li>
+        <li>Crie um botão "Volta" que registra o tempo atual sem parar</li>
+        <li>Mostre uma lista das voltas registradas</li>
+        <li>Mude a cor quando passar de 1 minuto</li>
+      </ul>
+    </div>
+  </div>
+
+  <hr class="divider">
+
+  <!-- CONCLUSÃO -->
+  <div class="intro-box" style="background: rgba(97,218,251,0.06); border-color: var(--blue);">
+    <h2>🎉 Parabéns!</h2>
+    <p style="margin-bottom: 16px;">Se você completou todos os exercícios, já domina os conceitos fundamentais de React!</p>
+    <p><strong>Próximos passos:</strong></p>
+    <ul style="padding-left: 24px; line-height: 2; margin-top: 12px;">
+      <li>✅ Estude <code>useEffect</code> para efeitos colaterais (APIs, timers)</li>
+      <li>✅ Aprenda sobre Context API para gerenciar estado global</li>
+      <li>✅ Explore React Router para criar múltiplas páginas</li>
+      <li>✅ Pratique chamadas de API com <code>fetch</code> ou <code>axios</code></li>
+      <li>✅ Construa um projeto completo integrando tudo que aprendeu</li>
+    </ul>
+  </div>
+
+</div>
+
+</body>
+</html>
